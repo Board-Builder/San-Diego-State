@@ -3,24 +3,62 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>The Board — San Diego State Football Recruiting</title>
+  <title>The Board has moved</title>
   <meta name="theme-color" content="#12161D" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <!-- a SOLID status bar: iOS 26 blurs any page content that sits under a see-through ("black-translucent") one.
-       An iPhone reads this only when the icon is added to the Home Screen — re-add the icon after changing it. -->
-  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-  <meta name="apple-mobile-web-app-title" content="The Board" />
-  <style>html, body { margin: 0; background: #12161D; }</style>
+  <meta name="robots" content="noindex" />
+  <link rel="canonical" href="https://sdsu.boardpersonnel.com/" />
+  <noscript><meta http-equiv="refresh" content="0;url=https://sdsu.boardpersonnel.com/" /></noscript>
+  <style>
+    html, body { margin: 0; background: #12161D; color: #E6EAF0; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 440px; margin: 0 auto; padding: 18vh 24px 24px; text-align: center; }
+    h1 { font-size: 22px; margin: 0 0 10px; }
+    p { margin: 0 0 14px; color: #A9B2BF; }
+    a.go { display: inline-block; margin: 6px 0 22px; padding: 14px 22px; border-radius: 12px; background: #C41230; color: #fff; font-weight: 700; text-decoration: none; }
+    ol { text-align: left; color: #A9B2BF; padding-left: 22px; margin: 0; }
+    li { margin: 0 0 8px; }
+    #steps { display: none; border-top: 1px solid #2A313C; padding-top: 18px; }
+  </style>
 </head>
 <body>
-  <div id="root"></div>
-  <script src="./config.js"></script>
-  <script src="./app.js"></script>
+  <main>
+    <h1>The Board has moved</h1>
+    <p>San Diego State's board is now at</p>
+    <a class="go" id="go" href="https://sdsu.boardpersonnel.com/">sdsu.boardpersonnel.com</a>
+    <div id="steps">
+      <p>This Home Screen icon points at the old address. To finish the move on this phone:</p>
+      <ol>
+        <li>Delete this icon from the Home Screen.</li>
+        <li>Open <b>sdsu.boardpersonnel.com</b> in Safari (or Chrome on Android).</li>
+        <li>Share &rsaquo; Add to Home Screen.</li>
+        <li>Sign in once, then turn Face ID and notifications back on.</li>
+      </ol>
+    </div>
+  </main>
   <script>
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(function () {});
+    (function () {
+      var NEW = "https://sdsu.boardpersonnel.com/";
+      var dest = NEW + (location.search || "");   /* keeps ?trip= and ?player= links working */
+      document.getElementById("go").href = dest;
+      var installed = false;
+      try { installed = !!navigator.standalone || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches); } catch (e) {}
+      var done = false;
+      function finish() {
+        if (done) return; done = true;
+        /* a Home Screen icon stays on the old address, so show the steps instead of bouncing */
+        if (installed) { document.getElementById("steps").style.display = "block"; return; }
+        location.replace(dest);
+      }
+      /* clear the old saved copy of the app on this device, then go */
+      try {
+        var jobs = [];
+        if ("serviceWorker" in navigator) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
+        if (window.caches) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+        /* second pass a moment later: the old app's worker can re-save this page once while it shuts down */
+        var again = function () { setTimeout(function () { try { caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }).then(finish, finish); } catch (e) { finish(); } }, 600); };
+        Promise.all(jobs).then(window.caches ? again : finish, finish);
+      } catch (e) { finish(); }
+      setTimeout(finish, 3000);
+    })();
   </script>
 </body>
 </html>
